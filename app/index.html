@@ -5205,6 +5205,248 @@ body.dark .kk-outer.cal-samurai .hg-cell.hg-done:not(.hg-today-col)::after {
   .ess-dc3 .essence-col:nth-child(3n+1)::before{display:none}
   .ess-dc4 .essence-col:nth-child(4n+1)::before{display:none}
 }
+/* ══════════ THE CLAN, BY DAY, ON A DESK (James, 24 November; board ClanDayUX) ══════════
+   Desktop and day only, exactly as the board draws it. Night and the phone keep the
+   hall below until they are drawn: cdOn() decides, and with it off nothing here shows.
+   The hall bleeds across the whole main area beside the rail (the #app gutters are
+   48px left and 56px right) and keeps the board's own 56px inset inside, so at 1440
+   wide every measure lands where the board puts it. */
+/* THE PAGE'S INKS, as tokens, so one set of rules draws day and night (James, 26 November;
+   boards ClanDayUX and ClanNightUX). Each night value is the night board's own. */
+.cd-hall{--cd-ink:#1A1A1A;--cd-mute:#66615A;--cd-gl:#857E72;--cd-empty:#E3D9C6;--cd-dash:#B9AF9A;
+  --cd-tag:#F9F4EA;--cd-edge:#E8DFD0;--cd-hover:#F1EADC;--cd-rod:#2E241D;--cd-band:#CC3529;--cd-brule:#E0675C;
+  --cd-bbase:#F2B8B2;--cd-seal:#CC3529;--cd-red:#CC3529;--cd-shin-bg:#1A1A1A;--cd-shin-fg:#A89B85;
+  --cd-ystring:#8A7A62;--cd-yrod:#2E241D;--cd-yknob:#241C16;--cd-ysheet:#EFE7D6;--cd-yedge:#E3D8C2;
+  --cd-yband:#E2D5B9;--cd-ybody-edge:#E7DCC6;--cd-yshade:rgba(0,0,0,.16);--cd-ycap:#DCD2BC;--cd-ycap-edge:#C2B599}
+body.dark .cd-hall{--cd-ink:#EDE8DE;--cd-mute:#ADA393;--cd-gl:#6B6257;--cd-empty:#3A342D;--cd-dash:#6B6257;
+  --cd-tag:#211D19;--cd-edge:#332D27;--cd-hover:#2A2520;--cd-rod:#4A4138;--cd-band:#B52016;--cd-brule:#C9483D;
+  --cd-bbase:#D98A82;--cd-seal:#E0574B;--cd-red:#E8604A;--cd-shin-bg:#0D0B09;--cd-shin-fg:#4A4239;
+  --cd-ystring:#4A4138;--cd-yrod:#14100D;--cd-yknob:#0D0B09;--cd-ysheet:#1F1A15;--cd-yedge:#332D27;
+  --cd-yband:#383024;--cd-ybody-edge:#2E2823;--cd-yshade:rgba(0,0,0,.3);--cd-ycap:#9A8E7B;--cd-ycap-edge:#6B6257}
+/* the Red ink at night is neon, as it is on every scroll in the app (James, 12 November) */
+body.dark .cd-yr.ink-samurai{--yb:#160A0C;--y1:#FF5A5A;--y2:#C2484A;--yring:#FF5A5A;--ytint:#2A0A0E;--yline:#3A1418}
+body.dark .cd-yr.ink-samurai .cd-dg .e,body.dark .cd-yr.ink-samurai .cd-dg .n,body.dark .cd-yr.ink-samurai .cd-mn{text-shadow:0 0 6px rgba(255,90,90,.55)}
+.cd-hall{display:none}
+.clan-wrap.cd-on{padding-top:0}
+.clan-wrap.cd-on > :not(.cd-hall):not(.cd-scrim){display:none !important}
+.clan-wrap.cd-on .cd-hall{display:block;position:relative;margin:0 -56px 0 -48px;
+  font-family:'Noto Sans JP',sans-serif;color:var(--cd-ink);-webkit-font-smoothing:antialiased}
+.cd-in{padding:0 56px;position:relative}
+.cd-serif{font-family:'Noto Serif JP',serif}
+.cd-act{color:var(--cd-ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+  background:none;border:none;padding:0;font:inherit}
+/* THE BAND */
+.cd-band{position:relative;height:250px;background:var(--cd-band);color:#FFFFFF}
+.cd-kick{position:absolute;left:56px;top:32px;font-size:10px;letter-spacing:.3em;font-weight:500}
+.cd-kick .k{font-family:'Noto Serif JP',serif;font-size:12px;letter-spacing:.1em;margin-right:6px}
+.cd-name{position:absolute;left:56px;top:50px;font-family:'Noto Serif JP',serif;font-size:30px;line-height:40px;
+  font-weight:600;color:#FFFFFF;background:none;border:none;padding:0;cursor:default;white-space:nowrap}
+.cd-name.many{cursor:pointer}
+.cd-caret{font-family:'Noto Sans JP',sans-serif;font-size:14px;font-weight:400;margin-left:10px;vertical-align:4px}
+.cd-motto{position:absolute;left:56px;top:94px;font-family:'Noto Serif JP',serif;font-style:italic;font-size:13px;line-height:20px}
+.cd-menu{display:none;position:absolute;left:56px;top:96px;z-index:5;min-width:260px;background:var(--cd-tag);color:var(--cd-ink);
+  border:1px solid var(--cd-edge);border-radius:2px;box-shadow:0 8px 24px rgba(26,26,26,.16);padding:8px 0}
+.cd-menu.show{display:block}
+.cd-menu-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;padding:8px 16px;
+  background:none;border:none;cursor:pointer;font-family:'Noto Serif JP',serif;font-size:14px;color:var(--cd-ink);text-align:left}
+.cd-menu-row:hover{background:var(--cd-hover)}
+.cd-menu-row.here{cursor:default;color:var(--cd-red)}
+.cd-menu-row .h{font-family:'Noto Sans JP',sans-serif;font-size:11px;font-style:italic;color:var(--cd-mute)}
+.cd-menu-note{padding:8px 16px 4px;font-size:11px;line-height:16px;color:var(--cd-mute);border-top:1px solid var(--cd-edge);margin-top:4px}
+.cd-word{position:absolute;left:50%;top:30px;transform:translateX(-50%);width:clamp(280px,calc(100% - 788px),560px);
+  text-align:center;cursor:pointer;background:none;border:none;padding:0;color:#FFFFFF;font:inherit}
+.cd-word-kick{font-size:10px;letter-spacing:.28em;font-weight:500}
+.cd-word-kick .k{font-family:'Noto Serif JP',serif;font-size:12px;letter-spacing:.1em;margin-right:8px}
+.cd-word-text{margin-top:12px;font-family:'Noto Serif JP',serif;font-style:italic;font-weight:500;font-size:22px;line-height:30px}
+.cd-word-meta{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;line-height:18px}
+.cd-ms{width:18px;height:18px;background:#FFFFFF;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif JP',serif;font-size:10px;font-weight:600;color:#CC3529;flex:none}
+.cd-up{position:absolute;right:56px;top:32px;text-align:right;max-width:300px}
+.cd-up-kick{font-size:10px;letter-spacing:.28em;font-weight:500}
+.cd-up-t{margin-top:8px;font-family:'Noto Serif JP',serif;font-size:16px;line-height:24px;font-weight:600}
+.cd-up-m{margin-top:2px;font-size:12px;line-height:18px}
+.cd-band .cd-act{color:#FFFFFF}
+.cd-rule{position:absolute;left:56px;right:56px;top:140px;height:1px;background:var(--cd-brule)}
+.cd-stats{position:absolute;left:56px;right:56px;top:158px;display:grid;grid-template-columns:repeat(5,minmax(0,247px))}
+.cd-bs{position:relative;height:72px;box-sizing:border-box}
+.cd-bs + .cd-bs{padding-left:24px;border-left:1px solid var(--cd-brule)}
+.cd-bv{font-family:'Noto Serif JP',serif;font-size:30px;line-height:40px;font-weight:600;display:flex;align-items:baseline;gap:8px}
+.cd-bvs{font-size:16px;font-weight:500}
+.cd-bl{margin-top:6px;font-size:12px;line-height:18px}
+.cd-bars{position:absolute;left:100px;top:14px;width:76px;height:20px}
+.cd-bar{position:absolute;bottom:1px;width:7px;background:#FFFFFF;border-radius:2px 2px 0 0}
+.cd-bar.today{background:none;box-sizing:border-box;border:1px solid #FFFFFF;border-bottom:none}
+.cd-bars-base{position:absolute;left:0;bottom:0;width:73px;height:1px;background:var(--cd-bbase)}
+.cd-seals{position:absolute;left:54px;top:14px;display:flex;gap:4px}
+.cd-open{font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:500;text-decoration:underline;text-underline-offset:3px;
+  cursor:pointer;background:none;border:none;color:#FFFFFF;padding:0}
+/* THE PEOPLE, HANGING */
+.cd-row{position:relative;margin-top:32px}
+.cd-rod{height:7px;background:var(--cd-rod);border-radius:3.5px}
+.cd-tags{display:grid;grid-template-columns:repeat(5,minmax(0,208px));column-gap:max(8px,calc((100% - 1040px) / 4))}
+.cd-slot{position:relative;padding-top:16px}
+.cd-str{position:absolute;left:50%;top:0;width:2px;height:16px;margin-left:-1px;background:var(--cd-rod)}
+.cd-tag{position:relative;height:296px;box-sizing:border-box;background:var(--cd-tag);border:1px solid var(--cd-edge);border-radius:2px}
+.cd-tag > *{position:absolute;left:0;right:0;text-align:center}
+.cd-seal{left:50%;right:auto;top:16px;width:32px;height:32px;margin-left:-16px;border-radius:2px;box-sizing:border-box;display:flex;
+  align-items:center;justify-content:center;font-family:'Noto Serif JP',serif;font-size:16px;font-weight:600;color:#F9F4EA;background:var(--cd-seal)}
+.cd-seal.shin{background:var(--cd-shin-bg);color:var(--cd-shin-fg)}
+.cd-seal.none{background:none;border:1px dashed var(--cd-dash)}
+.cd-nm{top:56px;font-family:'Noto Serif JP',serif;font-size:14px;line-height:20px;font-weight:600;color:var(--cd-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.cd-sub{top:78px;font-size:10px;letter-spacing:.16em;color:var(--cd-mute)}
+.cd-dln{top:98px;height:26px;display:flex;align-items:baseline;justify-content:center;gap:5px}
+.cd-big{font-family:'Noto Serif JP',serif;font-size:20px;line-height:26px;font-weight:600;color:var(--cd-ink)}
+.cd-sm{font-size:11px;color:var(--cd-mute)}
+.cd-st{font-family:'Noto Serif JP',serif;font-style:italic;font-size:11.5px;line-height:26px;color:var(--cd-mute)}
+.cd-trk{left:50%;right:auto;top:130px;width:120px;height:4px;margin-left:-60px;background:var(--cd-edge);border-radius:2px;overflow:hidden}
+.cd-trk i{display:block;height:4px;background:var(--cd-ink);border-radius:2px}
+.cd-td{top:141px;font-size:11px;line-height:16px;color:var(--cd-mute)}
+.cd-td b{color:var(--cd-ink);font-weight:500}
+.cd-wk{top:166px;display:flex;justify-content:center;gap:6px}
+.cd-shl{top:162px;font-family:'Noto Serif JP',serif;font-style:italic;font-size:11.5px;line-height:16px;color:var(--cd-mute)}
+.cd-gl{top:128px;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:0 16px}
+.cd-g{width:8px;height:8px;box-sizing:border-box;border:1px solid var(--cd-gl);border-radius:1px}
+.cd-g.on{background:var(--cd-ink);border-color:var(--cd-ink)}
+.cd-chips{top:188px;display:flex;justify-content:center;padding:0 6px}
+.cd-chip{display:flex;flex-direction:column;align-items:center;min-width:0}
+.cd-ck{font-family:'Noto Serif JP',serif;font-size:19px;line-height:22px;font-weight:700}
+.cd-cl{font-size:10px;line-height:13px;color:var(--cd-mute);max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+/* whole names on the desk: the chips and "Next seal" flow, so a tag grows to hold them,
+   and every tag on a rod stretches to the tallest, keeping their last lines level */
+.cd-hall:not(.cd-narrow) .cd-slot{display:flex;flex-direction:column}
+.cd-hall:not(.cd-narrow) .cd-tag{display:flex;flex-direction:column;flex:1;height:auto;min-height:296px;padding-bottom:32px}
+.cd-hall:not(.cd-narrow) .cd-chips{position:relative;top:auto;margin-top:188px;flex-wrap:nowrap}
+.cd-hall:not(.cd-narrow) .cd-chips.wrap{flex-wrap:wrap}
+.cd-hall:not(.cd-narrow) .cd-nx{position:relative;top:auto;margin-top:auto;padding-top:10px}
+.cd-cp{font-size:11px;line-height:16px;font-weight:600;color:var(--cd-ink)}
+.cd-ce{width:6px;height:6px;margin-top:5px;border-radius:50%;background:var(--cd-empty)}
+.cd-nx{top:246px;font-size:11px;line-height:18px;color:var(--cd-mute)}
+.cd-nxs{display:inline-flex;width:16px;height:16px;box-sizing:border-box;align-items:center;justify-content:center;border:1px solid var(--cd-red);
+  border-radius:2px;margin:0 3px;vertical-align:-3px;font-family:'Noto Serif JP',serif;font-size:10px;font-weight:600;color:var(--cd-red)}
+.cd-d{width:6px;height:6px;border-radius:50%;box-sizing:border-box;display:inline-block}
+.cd-d.k{background:var(--cd-mute)}.cd-d.k2{background:var(--cd-ink)}.cd-d.m{border:1px solid var(--cd-gl)}
+.cd-d.t{border:1.5px solid var(--cd-red)}.cd-d.f{border:1px solid var(--cd-empty)}
+.cd-foot{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;margin-top:23px}
+.cd-walk{max-width:820px;font-size:12px;line-height:18px;color:var(--cd-mute)}
+.cd-walk b{color:var(--cd-ink);font-weight:500}
+.cd-legend{display:flex;align-items:center;gap:14px;font-size:11px;color:var(--cd-mute);padding-top:2px;flex:none}
+.cd-legend span{display:flex;align-items:center;gap:5px}
+/* THE CLAN'S YEAR, a scroll that starts rolled up, in the person's own calendar ink */
+.cd-yr{margin-top:42px;--yb:#FFFFFF;--y1:#B52016;--y2:#A0524A;--yring:#CC3529;--ytint:#FBEAE8;--yline:#F1D5D2}
+.cd-yr.ink-default{--yb:#1B2A4A;--y1:#F5F0E8;--y2:#B4BED1;--yring:#E0574B;--ytint:#2B3C60;--yline:#34476B}
+.cd-yr.ink-samurai{--yb:#B52016;--y1:#FFFFFF;--y2:#FBE3E0;--yring:#FFFFFF;--ytint:#CB3C31;--yline:#CF4B40}
+.cd-yr.ink-shinobi{--yb:#1A1A2E;--y1:#EDE8DE;--y2:#ADA8BA;--yring:#E0574B;--ytint:#2A2A44;--yline:#33334D}
+.cd-yr-head{position:relative;height:20px}
+.cd-lbl{position:absolute;left:0;top:4px;font-size:10px;letter-spacing:.28em;font-weight:500;color:var(--cd-mute)}
+.cd-yr-act{position:absolute;right:0;top:0;display:flex;align-items:center;gap:28px;font-size:12.5px;line-height:18px}
+.cd-yr-rod{display:block;cursor:pointer;background:none;border:none;padding:0;width:100%}
+.cd-yr-paper{overflow:hidden;max-height:0;transition:max-height .9s cubic-bezier(.22,1,.36,1)}
+.cd-yr.open .cd-yr-paper{max-height:900px}
+.cd-yr-sliver{display:block;height:8px;margin:0 20px;box-sizing:border-box;background:var(--yb);border-left:1px solid var(--cd-yedge);border-right:1px solid var(--cd-yedge);cursor:pointer}
+.cd-yr.open .cd-yr-sliver{display:none}
+.cd-yr-sheet{margin:0 20px;box-sizing:border-box;background:var(--cd-ysheet);border:1px solid var(--cd-yedge);padding:16px 14px 12px}
+.cd-yr-band{height:6px;background:var(--cd-yband)}
+.cd-yr-body{position:relative;box-sizing:border-box;background:var(--yb);border-left:1px solid var(--cd-ybody-edge);border-right:1px solid var(--cd-ybody-edge);
+  box-shadow:inset 0 0 24px var(--cd-yshade);padding:18px 22px 20px}
+.cd-yh{position:relative;height:20px;margin-bottom:14px;text-align:center;font-family:'Noto Serif JP',serif;font-size:13px;line-height:20px;font-weight:600;color:var(--y1)}
+.cd-yh button{position:absolute;top:-1px;font-family:'Noto Sans JP',sans-serif;font-size:16px;font-weight:400;color:var(--y2);cursor:pointer;background:none;border:none;padding:0 4px}
+.cd-ym{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:24px;row-gap:18px}
+.cd-mn{font-size:10px;letter-spacing:.2em;font-weight:600;color:var(--y1);text-align:center;line-height:16px;margin-bottom:6px;white-space:nowrap}
+.cd-wd,.cd-dg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cd-wd span{font-size:10px;line-height:16px;text-align:center;color:var(--y2)}
+.cd-dg span{position:relative;height:21px;line-height:20px;text-align:center;font-size:10.5px;color:var(--y2)}
+.cd-dg .e{color:var(--y1);font-weight:700}
+.cd-dg .e::after{content:'';position:absolute;left:50%;bottom:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--y1)}
+.cd-dg .p::after{content:'';position:absolute;left:50%;bottom:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;box-sizing:border-box;border:1px solid var(--y2)}
+.cd-dg .n{color:var(--y1);font-weight:700}
+.cd-dg .n::before{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;box-sizing:border-box;border:1.5px solid var(--yring);border-radius:50%}
+.cd-dg .r{background:var(--ytint);color:var(--y1)}
+.cd-dg .m{color:var(--y1);font-weight:700;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.cd-ykey{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;line-height:16px;color:var(--y2)}
+.cd-ykey span{position:relative;display:inline-block;width:16px;text-align:center;color:var(--y1);font-weight:700;font-size:10.5px}
+.cd-ykey .cd-ykey-m{margin-left:14px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.cd-ykey .cd-ykey-e::after{content:'';position:absolute;left:50%;bottom:-3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--y1)}
+.cd-cu{margin-top:18px;border-top:1px solid var(--yline);padding-top:14px}
+.cd-cu-d{font-size:10px;letter-spacing:.18em;color:var(--y2)}
+.cd-cu-t{margin-top:4px;font-family:'Noto Serif JP',serif;font-size:14px;line-height:20px;font-weight:600;color:var(--y1)}
+.cd-cu-m{margin-top:3px;font-size:11.5px;line-height:16px;color:var(--y2)}
+.cd-cu-m b{font-weight:400;color:var(--y1)}
+.cd-cu-a{color:var(--y1);font-weight:500;text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:none;padding:0;font:inherit}
+.cd-cu-empty{margin-top:10px;font-size:11.5px;color:var(--y2)}
+/* THE DAY'S WORD, opened from the band: the word's own card, as a panel */
+/* ══════════ THE CLAN ON A PHONE, DAY AND NIGHT (James, 26 November; boards ClanPhoneDay
+   and ClanPhoneNight) ══════════
+   The same markup as the desk, reflowed: the band stacks (the clan, the word, the next
+   date, the numbers two by two with the projects across the foot), the people hang from
+   one rod as full-width cards on two strings, and the year opens two months across.
+   Below 1100 wide, so a narrow desk window gets the cards too rather than five tags that
+   do not fit. cdRender sets .cd-narrow and the bleed to the screen's edges. */
+.cd-narrow .cd-band{height:auto;padding:24px 24px 18px}
+.cd-narrow .cd-band > *{position:static !important;transform:none !important}
+.cd-narrow .cd-kick{line-height:16px}
+.cd-narrow .cd-name{margin-top:2px;font-size:26px;line-height:34px;white-space:normal;text-align:left}
+.cd-narrow .cd-menu{position:absolute !important;left:24px;top:84px}
+.cd-narrow .cd-word{display:block;width:100%;text-align:left;margin-top:14px;padding-top:14px;border-top:1px solid var(--cd-brule)}
+.cd-narrow .cd-word-text{margin-top:6px;font-size:20px;line-height:28px}
+.cd-narrow .cd-word-meta{justify-content:flex-start;margin-top:8px}
+.cd-narrow .cd-up{text-align:left;max-width:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--cd-brule)}
+.cd-narrow .cd-up-t{margin-top:4px}
+.cd-narrow .cd-rule{height:1px;margin:14px 0}
+.cd-narrow .cd-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
+.cd-narrow .cd-bs{height:auto;padding:0 12px 0 0;border:none}
+.cd-narrow .cd-bs:nth-child(2),.cd-narrow .cd-bs:nth-child(4){padding:0 0 0 20px;border-left:1px solid var(--cd-brule)}
+.cd-narrow .cd-bs:nth-child(5){grid-column:1/-1;display:flex;align-items:baseline;gap:10px;padding:14px 0 0;border-top:1px solid var(--cd-brule)}
+.cd-narrow .cd-bs:nth-child(5) .cd-bv{display:contents}
+.cd-narrow .cd-bs:nth-child(5) .cd-bl{order:2;margin-top:0}
+.cd-narrow .cd-bs:nth-child(5) .cd-open{order:3;margin-left:auto}
+.cd-narrow .cd-bv{font-size:26px;line-height:34px}
+.cd-narrow .cd-bvs{font-size:14px}
+.cd-narrow .cd-bl{margin-top:2px}
+.cd-narrow .cd-bars{left:84px;top:12px}
+.cd-narrow .cd-seals{left:40px;top:10px}
+.cd-narrow .cd-in{padding:0 24px}
+.cd-narrow .cd-row{margin-top:24px}
+.cd-narrow .cd-tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:16px}
+.cd-narrow .cd-slot{padding-top:16px}
+.cd-narrow .cd-str{left:44px;right:44px;width:auto;margin:0;background:none;box-sizing:border-box;
+  border-left:2px solid var(--cd-rod);border-right:2px solid var(--cd-rod)}
+.cd-narrow .cd-tag{height:auto;padding:14px 16px;display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:12px;
+  grid-template-areas:"seal nm dln" "seal sub dln" "td td wk" "trk trk trk" "chips chips chips" "nx nx nx"}
+.cd-narrow .cd-tag > *{position:static;text-align:left;margin:0}
+.cd-narrow .cd-seal{grid-area:seal;margin:0;align-self:center}
+.cd-narrow .cd-nm{grid-area:nm;padding:0;align-self:end}
+.cd-narrow .cd-sub{grid-area:sub;line-height:14px;align-self:start}
+.cd-narrow .cd-dln{grid-area:dln;height:auto;align-self:center;justify-content:flex-end}
+.cd-narrow .cd-td{grid-area:td;margin-top:12px;align-self:center}
+.cd-narrow .cd-wk,.cd-narrow .cd-gl{grid-area:wk;margin-top:12px;align-self:center;justify-content:flex-end;padding:0}
+.cd-narrow .cd-trk{grid-area:trk;width:auto;margin:8px 0 0}
+.cd-narrow .cd-shl{grid-area:trk;margin-top:8px}
+.cd-narrow .cd-chips{grid-area:chips;margin-top:14px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 !important;padding:0}
+.cd-narrow .cd-chip{width:auto !important}
+.cd-narrow .cd-nx{grid-area:nx;margin-top:12px}
+/* someone who has not begun: their first seal, on the right of the name */
+.cd-narrow .cd-tag.cd-k-new{grid-template-areas:"seal nm nx" "seal dln nx"}
+.cd-narrow .cd-tag.cd-k-new .cd-dln{justify-content:flex-start}
+.cd-narrow .cd-tag.cd-k-new .cd-nx{margin:0;align-self:center}
+.cd-narrow .cd-tag.cd-k-new .cd-sub{display:none}
+.cd-narrow .cd-foot{display:block;margin-top:20px}
+.cd-narrow .cd-legend{margin-top:10px}
+.cd-narrow .cd-yr{margin-top:28px}
+.cd-narrow .cd-yr-head{height:auto;display:flex;justify-content:space-between;align-items:flex-start}
+.cd-narrow .cd-lbl{position:static}
+.cd-narrow .cd-yr-act{position:static;flex-direction:column-reverse;align-items:flex-end;gap:8px}
+.cd-narrow .cd-yr-sliver,.cd-narrow .cd-yr-sheet{margin:0 10px}
+.cd-narrow .cd-yr-body{padding:14px 12px 16px}
+.cd-narrow .cd-ym{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:16px}
+/* two months across is twice as tall: the paper opens far enough for all twelve and Coming up */
+.cd-narrow .cd-yr.open .cd-yr-paper{max-height:2600px}
+.cd-narrow .cd-cu > div[style]{grid-template-columns:minmax(0,1fr) !important;row-gap:12px}
+.cd-scrim{display:none}
+.cd-scrim.show{display:flex;position:fixed;inset:0;z-index:340;align-items:center;justify-content:center;background:rgba(26,26,26,.38)}
+.cd-scrim-box{position:relative;width:min(600px,calc(100vw - 48px));max-height:calc(100vh - 48px);overflow:auto}
+.cd-scrim-close{position:absolute;right:8px;top:8px;z-index:2;background:none;border:none;font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--cd-mute);cursor:pointer;padding:6px 8px}
 </style>
 
 <!-- ═══ FIREBASE CDN ═══════════════════════════════════════════════════════
@@ -5961,7 +6203,7 @@ try {
 // localhost dev server `python -m http.server` sends no Cache-Control, so a soft reload can serve an OLD
 // cached HTML — that caused several false "the fix doesn't work" rounds on a build that was actually fixed.)
 // If the console stamp below is not the build you expect, you're on a cached build → hard-reload (Cmd+Shift+R).
-const BUILD_ID = 'v2 · everyone · 2026-12-04 · Kizuna for everyone';
+const BUILD_ID = 'v2 · everyone · 2026-12-04 · the Clan page';
 try{ console.log('%cBUSHIDO build:%c ' + BUILD_ID, 'font-weight:bold;color:#8b1a1a', 'color:inherit'); }catch(e){}
 // ============ PERSISTENCE ============
 // Canvas has its own isolated key — never reads or writes to any real user's data
@@ -14484,6 +14726,8 @@ function betaRedrawScrolls(){
   try{ if(typeof renderGoals === 'function') renderGoals(); }catch(e){}
   try{ if(typeof BETA_NAV !== 'undefined' && BETA_NAV === 'reflect' &&
            typeof betaRenderReflect === 'function') betaRenderReflect(); }catch(e){}
+  /* the clan's year takes the room's ink too (26 November) */
+  try{ if(typeof BETA_NAV !== 'undefined' && BETA_NAV === 'clan' && typeof cdRender === 'function') cdRender(); }catch(e){}
 }
 
 function updateDarkMode(){
@@ -14891,6 +15135,482 @@ function cnWeekDotsHtml(weekDays, tidx){
 function cnMyClans(){
   return (typeof _userClans !== 'undefined' && Array.isArray(_userClans)) ? _userClans : [];
 }
+/* ══════════ THE CLAN, BY DAY, ON A DESK (James, 24 November; board ClanDayUX) ══════════
+   One function draws it all, from the same places the hall below reads: _clanCache for
+   the others, buildOwnClanData() for the person reading, the clan calendar, the Day's
+   Word and the clan's project tree. It writes nothing except the one thing a person
+   asks it to: switching their active clan.
+
+   Settled with James:
+     the rail stays as it is live (the board's Library tab lives in You);
+     a Shinobi tag shows only what Shinobi allows, which is what the Shinobi card shows;
+     the year takes the ink set in settings and starts rolled up (the swatches were a preview);
+     "Next seal" names one of the ten, never a 節;
+     Encourage is left out for now;
+     the Day's Word opens its own card when tapped (stamp, reply, speak);
+     a person in more than one clan switches from the clan name, and switching also moves
+       who can see them: in this build a summary belongs to one clan at a time. */
+var _cdYearOpen = false, _cdYearShift = 0, _cdWordHome = null;
+
+function cdOn(){
+  var inClan = !!(typeof _activeClanId !== 'undefined' && _activeClanId);
+  /* every width and both rooms since 26 November: the phone and night boards are drawn */
+  return inClan;
+}
+function cdEsc(s){ return (typeof escapeHtml === 'function') ? escapeHtml(s) : String(s == null ? '' : s); }
+var CD_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var CD_DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function cdDate(ds){ var p = String(ds).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function cdYmd(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+/* THE TEN, AND ONLY THE TEN. The seal is the highest of the ten a run has reached, and
+   "Next seal" the first of the ten above it: a 節 is never named here. */
+function cdTenAt(days){ var best = null; PRACTICE_MILESTONES.forEach(function(m){ if(days >= m.days) best = m; }); return best; }
+function cdTenAfter(days){ for(var i = 0; i < PRACTICE_MILESTONES.length; i++) if(PRACTICE_MILESTONES[i].days > days) return PRACTICE_MILESTONES[i]; return null; }
+
+/* EVERYONE ON THE HALL: the person reading first, as the board hangs them, then the
+   others by the longest run held. */
+function cdMembers(){
+  var out = [];
+  var mine = (typeof buildOwnClanData === 'function') ? buildOwnClanData() : null;
+  if(mine) out.push(Object.assign({}, mine, { uid: (_currentUser && _currentUser.uid) || 'me', isYou: true }));
+  var others = [];
+  Object.keys(_clanCache || {}).forEach(function(uid){
+    var d = _clanCache[uid]; if(!d) return;
+    others.push(Object.assign({}, d, { uid: uid, isYou: false }));
+  });
+  others.sort(function(a, b){
+    var ra = Math.max(a.bestStreak || 0, a.streak || 0), rb = Math.max(b.bestStreak || 0, b.streak || 0);
+    return (rb - ra) || ((b.streak || 0) - (a.streak || 0)); });
+  return out.concat(others);
+}
+function cdRun(m){ return Math.max(m.bestStreak || 0, m.streak || 0, m.practiceMilestoneDays || 0); }
+/* The seal a tag carries. A Shinobi member's is the milestone they publish, as the
+   Shinobi card shows it; nothing about their runs is read to make it. */
+function cdSealOf(m){ return m.shinobi ? cdTenAt(m.practiceMilestoneDays || 0) : cdTenAt(cdRun(m)); }
+
+/* ── the clan's dates ── */
+function cdEvents(){ return (typeof cnCalCurrentEvents === 'function') ? cnCalCurrentEvents() : []; }
+function cdUpcoming(){
+  return cdEvents().filter(function(e){ return !cnCalIsPast(e); }).slice()
+    .sort(function(a, b){ return cnCalDaysUntil(cnCalEventDateStr(a)) - cnCalDaysUntil(cnCalEventDateStr(b)); });
+}
+function cdNextDate(ev){
+  /* the next day this date falls on: a one-off's start, a recurring date's next anniversary */
+  if(ev.type === 'recurring'){
+    var t = cnCalToday(), y = t.getFullYear(), d = cdDate(y + '-' + ev.startMd);
+    if(d < t && !(ev.endMd && cdDate(y + '-' + ev.endMd) >= t)) d = cdDate((y + 1) + '-' + ev.startMd);
+    return d;
+  }
+  return cdDate(ev.startDate);
+}
+function cdWhenUpper(ev){
+  if(ev.type === 'recurring'){
+    var s = cdDate('2001-' + ev.startMd);
+    return (s.getDate() + ' ' + CD_MONTHS[s.getMonth()]).toUpperCase() + ' · EVERY YEAR';
+  }
+  var a = cdDate(ev.startDate);
+  if(ev.endDate && ev.endDate !== ev.startDate){
+    var b = cdDate(ev.endDate);
+    return (a.getMonth() === b.getMonth()
+      ? a.getDate() + ' TO ' + b.getDate() + ' ' + CD_MONTHS[b.getMonth()]
+      : a.getDate() + ' ' + CD_MONTHS[a.getMonth()] + ' TO ' + b.getDate() + ' ' + CD_MONTHS[b.getMonth()]).toUpperCase();
+  }
+  return (CD_DAYS[a.getDay()] + ' ' + a.getDate() + ' ' + CD_MONTHS[a.getMonth()]).toUpperCase();
+}
+function cdInDays(ev){
+  var n = cnCalDaysUntil(cnCalEventDateStr(ev));
+  return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days';
+}
+function cdInCount(ev){
+  var r = cnCalEventRsvps(ev.id), total = cnCalClanMembers().length || Object.keys(r).length;
+  return Object.keys(r).filter(function(k){ return r[k] === 'accepted'; }).length + ' of ' + total + ' in';
+}
+/* A one-off date's answer, with its way to change: in, out, or not yet answered. */
+function cdMine(ev, cls){
+  var mine = cnCalMyRsvp(ev.id), id = cdEsc(ev.id);
+  if(mine === 'accepted') return '<b>✓</b> You’re in · <button class="' + cls + '" onclick="cnCalChange(\'' + id + '\')">Change</button>';
+  if(mine === 'declined') return 'You’re out · <button class="' + cls + '" onclick="cnCalChange(\'' + id + '\')">Change</button>';
+  return '<button class="' + cls + '" onclick="cnCalRsvp(\'' + id + '\',\'accepted\')">Accept</button> · ' +
+         '<button class="' + cls + '" onclick="cnCalRsvp(\'' + id + '\',\'declined\')">Decline</button>';
+}
+
+/* In the band an answer is only stated, as the board draws it ("✓ You're in · 2 of 5
+   in"); it is changed from the year's Coming up. Not yet answered, it can be answered. */
+function cdMineBand(ev){
+  var mine = cnCalMyRsvp(ev.id), id = cdEsc(ev.id);
+  if(mine === 'accepted') return '✓ You’re in';
+  if(mine === 'declined') return 'You’re out';
+  return '<button class="cd-act" onclick="cnCalRsvp(\'' + id + '\',\'accepted\')">Accept</button> · ' +
+         '<button class="cd-act" onclick="cnCalRsvp(\'' + id + '\',\'declined\')">Decline</button>';
+}
+/* ── the band ── */
+function cdBandHtml(members){
+  var clans = cnMyClans(), many = clans.length > 1;
+  var raw = (typeof _clanRosterName !== 'undefined' && _clanRosterName) ? _clanRosterName : 'Your clan';
+  var title = /^clan\b/i.test(raw) ? raw : 'Clan ' + raw;
+  var h = '<div class="cd-kick"><span class="k">氏</span>CLAN</div>';
+  h += many
+    ? '<button class="cd-name many" id="cd-name" onclick="cdToggleMenu(event)" aria-haspopup="true">' + cdEsc(title) + '<span class="cd-caret">▾</span></button>'
+    : '<div class="cd-name" id="cd-name">' + cdEsc(title) + '</div>';
+  h += '<div class="cd-motto">The clan rides together.</div>';
+  if(many){
+    h += '<div class="cd-menu" id="cd-menu">' + clans.map(function(c){
+      var here = c === _activeClanId;
+      var nm = here ? raw : (_betaClanNames[c] || 'another clan of yours');
+      return '<button class="cd-menu-row' + (here ? ' here' : '') + '"' + (here ? '' : ' onclick="cdSwitchClan(\'' + cdEsc(c) + '\')"') + '>' +
+        '<span>' + cdEsc(nm) + '</span>' + (here ? '<span class="h">you are here</span>' : '') + '</button>';
+    }).join('') +
+    '<div class="cd-menu-note">Your clans see you in the clan you are looking at. Switching moves you there.</div></div>';
+  }
+  /* THE DAY'S WORD, tapped to open its own card */
+  var w = (typeof _dayWord !== 'undefined') ? _dayWord : null;
+  var live = !!(w && !dwExpired(w));
+  h += '<button class="cd-word" id="cd-word" onclick="cdOpenWord()" aria-label="Open the day’s word">' +
+    '<div class="cd-word-kick"><span class="k">今日の言葉</span>THE DAY’S WORD</div>';
+  if(live){
+    var acks = w.acks || {}, sealed = Object.keys(acks).length;
+    /* A WORD LASTS A DAY, so the band never says more than 24 hours, even when this
+       device's clock runs behind the one the word was spoken on (26 November). */
+    var left = Math.min(DW_DAY_MS, Math.max(0, w.postedAt + DW_DAY_MS - Date.now())), hrs = Math.floor(left / 3600000);
+    var leftTxt = hrs >= 1 ? hrs + (hrs === 1 ? ' hour' : ' hours') + ' left' : Math.max(1, Math.floor(left / 60000)) + ' minutes left';
+    var authorSeal = (acks[w.authorUid] || {}).sealDays;
+    h += '<div class="cd-word-text">' + cdEsc(w.text) + '</div>' +
+      '<div class="cd-word-meta"><span class="cd-ms">' + cdEsc(dwRakkanKanji(authorSeal)) + '</span>' +
+      '<span style="font-weight:500">' + cdEsc(w.authorName || '') + '</span>' +
+      '<span>· sealed by ' + sealed + ' of ' + members.length + ' · ' + leftTxt + '</span></div>';
+  } else {
+    h += '<div class="cd-word-text">No word yet today.</div>' +
+      '<div class="cd-word-meta"><span style="text-decoration:underline;text-underline-offset:3px">Speak to the clan</span></div>';
+  }
+  h += '</button>';
+  /* COMING UP: the clan's next date */
+  var next = cdUpcoming()[0];
+  if(next){
+    var d = cdNextDate(next);
+    var when = next.type === 'recurring'
+      ? d.getDate() + ' ' + CD_MONTHS[d.getMonth()] + ' · every year'
+      : CD_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + CD_MONTHS[d.getMonth()] + ' · ' + cdInDays(next);
+    h += '<div class="cd-up" id="cd-up"><div class="cd-up-kick">COMING UP</div>' +
+      '<div class="cd-up-t">' + cdEsc(next.title) + '</div><div class="cd-up-m">' + when + '</div>' +
+      '<div class="cd-up-m">' + (next.type === 'recurring'
+        ? 'Added by ' + cdEsc(cnCalName(next.createdBy))
+        : cdMineBand(next) + ' · ' + cdInCount(next)) + '</div></div>';
+  }
+  h += '<div class="cd-rule"></div>';
+  /* THE FIVE NUMBERS */
+  var tidx = (new Date().getDay() + 6) % 7, done = 0, total = 0, active = 0, wk = 0, wkN = 0, sealed2 = [];
+  var days = [0,0,0,0,0,0,0];
+  members.forEach(function(m){
+    done += m.todayDone || 0; total += m.todayTotal || 0;
+    var wd = m.weekDays || [];
+    if((wd[tidx] || 0) > 0.1) active++;
+    for(var i = 0; i <= tidx; i++){ days[i] += wd[i] || 0; wk += wd[i] || 0; wkN++; }
+    var s = cdSealOf(m); if(s) sealed2.push({ k: s.kanji, n: m.name });
+  });
+  var n = members.length || 1, pct = wkN ? Math.round(wk / wkN * 100) : 0;
+  var bars = '';
+  for(var i = 0; i <= tidx; i++){
+    var r = days[i] / n, hgt = Math.max(2, Math.round(r * 20));
+    bars += '<div class="cd-bar' + (i === tidx ? ' today' : '') + '" style="left:' + (i * 11) + 'px;height:' + hgt + 'px" title="' +
+      (i === tidx ? 'Today: ' + Math.round(r * 100) + '% kept so far' : ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i] + ': ' + Math.round(r * 100) + '% kept') + '"></div>';
+  }
+  var scp = (typeof sprClanCount === 'function') ? sprClanCount() : 0;
+  h += '<div class="cd-stats">' +
+    '<div class="cd-bs"><div class="cd-bv">' + done + '<span class="cd-bvs">of ' + total + '</span></div><div class="cd-bl">practices kept today</div></div>' +
+    '<div class="cd-bs"><div class="cd-bv">' + active + '<span class="cd-bvs">of ' + members.length + '</span></div><div class="cd-bl">warriors active today</div></div>' +
+    '<div class="cd-bs"><div class="cd-bv">' + pct + '%</div><div class="cd-bl">kept this week</div>' +
+      '<div class="cd-bars">' + bars + '<div class="cd-bars-base"></div></div></div>' +
+    '<div class="cd-bs"><div class="cd-bv">' + sealed2.length + '</div><div class="cd-bl">seal' + (sealed2.length === 1 ? '' : 's') + ' earned in the clan</div>' +
+      '<div class="cd-seals">' + sealed2.map(function(s){ return '<span class="cd-ms" title="' + cdEsc(s.n + ', ' + s.k) + '">' + s.k + '</span>'; }).join('') + '</div></div>' +
+    '<div class="cd-bs"><div class="cd-bv">' + scp + '<button class="cd-open" onclick="sprOpenWorks()">Open</button></div><div class="cd-bl">Special Clan Projects</div></div>' +
+  '</div>';
+  return '<div class="cd-band">' + h + '</div>';
+}
+
+/* WHOLE STRAND NAMES (James, 26 November: "show them whole"). Up to three strands sit in
+   one row; four or five wrap into two rows of up to three, so each name has room to read
+   in full, breaking across lines rather than wearing an ellipsis. */
+function cdChipW(n){ return n > 3 ? 60 : Math.min(54, Math.floor((194 - (n - 1) * 12) / n)); }
+function cdChipGap(n){ return n > 3 ? '8px 7px' : '12px'; }
+/* ── a tag ── */
+function cdTagHtml(m){
+  var tidx = (new Date().getDay() + 6) % 7, h = '';
+  var seal = cdSealOf(m);
+  if(m.shinobi){
+    /* ONLY WHAT SHINOBI ALLOWS, which is what the Shinobi card shows and no more: the
+       milestone they publish, a seven-dot streak with no number, today's count as
+       marks, each strand as a mark with nothing named, and how many crafts. */
+    h += '<div class="cd-seal ' + (seal ? 'shin' : 'none') + '">' + (seal ? seal.kanji : '') + '</div>';
+    h += '<div class="cd-nm">' + cdEsc(m.name) + '</div><div class="cd-sub">' + (m.isYou ? 'YOU · ' : '') + 'SHINOBI</div>';
+    var st = Math.min(m.streak || 0, 7), dots = '';
+    for(var i = 0; i < 7; i++) dots += '<span class="cd-d ' + (i < st ? 'k2' : 'f') + '"></span>';
+    h += '<div class="cd-dln" style="align-items:center;gap:8px"><span style="display:flex;gap:5px">' + dots + '</span><span class="cd-sm">streak</span></div>';
+    var tot = m.todayTotal || 0, dn = m.todayDone || 0, gl = '';
+    for(var g = 0; g < tot; g++) gl += '<span class="cd-g' + (g < dn ? ' on' : '') + '"></span>';
+    h += '<div class="cd-gl">' + gl + '</div>';
+    /* "practices", the app's word: the board's "habits" yields to the house rule */
+    h += '<div class="cd-td"><b>' + dn + '</b> practice' + (dn === 1 ? '' : 's') + ' checked today</div>';
+    h += '<div class="cd-shl">Moving in the shadows</div>';
+    var sn = (m.strands || []).length;
+    if(sn){
+      var cw = cdChipW(sn);
+      h += '<div class="cd-chips' + (sn > 3 ? ' wrap' : '') + '" style="gap:' + cdChipGap(sn) + '">' + (m.strands || []).map(function(s, i){
+        return '<div class="cd-chip" style="width:' + cw + 'px"><span class="cd-ck" style="color:#66615A">' + strandKanji(s, i % 5) + '</span><span class="cd-ce"></span></div>';
+      }).join('') + '</div>';
+    }
+    var cc = (m.crafts || []).length;
+    h += '<div class="cd-nx">' + cc + ' craft' + (cc === 1 ? '' : 's') + ' active · the rest is shadow</div>';
+    return h;
+  }
+  var now = m.streak || 0, best = Math.max(m.bestStreak || 0, now);
+  if(!now && !best){
+    var first = PRACTICE_MILESTONES[0];
+    h += '<div class="cd-seal none"></div><div class="cd-nm">' + cdEsc(m.name) + '</div>';
+    if(m.isYou) h += '<div class="cd-sub">YOU · SAMURAI</div>';
+    h += '<div class="cd-dln"><span class="cd-st">No days yet</span></div>';
+    h += '<div class="cd-nx">First seal<span class="cd-nxs">' + first.kanji + '</span>at ' + first.days + ' days</div>';
+    return h;
+  }
+  h += '<div class="cd-seal' + (seal ? '' : ' none') + '">' + (seal ? seal.kanji : '') + '</div>';
+  h += '<div class="cd-nm">' + cdEsc(m.name) + '</div><div class="cd-sub">' + (m.isYou ? 'YOU · ' : '') + 'SAMURAI</div>';
+  h += '<div class="cd-dln"><span class="cd-big">' + now + '</span><span class="cd-sm">day' + (now === 1 ? '' : 's') + ' · best ' + best + '</span></div>';
+  var dn2 = m.todayDone || 0, tot2 = m.todayTotal || 0;
+  h += '<div class="cd-trk">' + (tot2 && dn2 ? '<i style="width:' + Math.round(dn2 / tot2 * 120) + 'px"></i>' : '') + '</div>';
+  h += '<div class="cd-td">' + (dn2 ? '<b>' + dn2 + ' of ' + tot2 + '</b> kept today' : (tot2 ? 'Not yet today' : 'Nothing due today')) + '</div>';
+  var wd = m.weekDays || [], wk = '';
+  for(var j = 0; j < 7; j++){
+    var c = j > tidx ? 'f' : j === tidx ? 't' : ((wd[j] || 0) > 0 ? 'k' : 'm');
+    wk += '<span class="cd-d ' + c + '"></span>';
+  }
+  h += '<div class="cd-wk">' + wk + '</div>';
+  var strands = m.strands || [], rates = m.strandRates || [];
+  if(strands.length){
+    var n = strands.length, w = cdChipW(n);
+    h += '<div class="cd-chips' + (n > 3 ? ' wrap' : '') + '" style="gap:' + cdChipGap(n) + '">' + strands.map(function(s, i){
+      var label = String(strandName(s) || '').split(' \u2014 ')[0].split(' \u2013 ')[0].trim();
+      return '<div class="cd-chip" style="width:' + w + 'px"><span class="cd-ck" style="color:var(--s' + (i % 5) + ')">' + strandKanji(s, i % 5) + '</span>' +
+        '<span class="cd-cl" title="' + cdEsc(label) + '">' + cdEsc(label) + '</span><span class="cd-cp">' + Math.round(rates[i] || 0) + '%</span></div>';
+    }).join('') + '</div>';
+  }
+  var nx = cdTenAfter(cdRun(m));
+  if(nx) h += '<div class="cd-nx">' + (seal ? 'Next seal' : 'First seal') + '<span class="cd-nxs">' + nx.kanji + '</span>at ' + nx.days + ' days</div>';
+  return h;
+}
+
+/* ── the clan's year ── */
+function cdYearHtml(){
+  var ink = (typeof _effectiveCalTheme === 'function') ? _effectiveCalTheme(state.calThemeIkigai) : 'white';
+  if(['default','samurai','shinobi'].indexOf(ink) === -1) ink = 'white';
+  var t = cnCalToday(), todayStr = cdYmd(t);
+  var start = new Date(t.getFullYear(), t.getMonth() + _cdYearShift * 12, 1);
+  var end = new Date(start.getFullYear(), start.getMonth() + 12, 0);
+  /* each day a clan date falls on, from the clan calendar: a one-off on its day or
+     its span, a recurring date on its day every year */
+  var marks = {};
+  function mark(ds, title, first){ var o = marks[ds] || (marks[ds] = { t: [], start: false, range: false });
+    o.t.push(title); if(first) o.start = true; else o.range = true; }
+  cdEvents().forEach(function(ev){
+    var spans = [];
+    if(ev.type === 'recurring' && ev.startMd){
+      for(var y = start.getFullYear(); y <= end.getFullYear(); y++){
+        var a = cdDate(y + '-' + ev.startMd), b = ev.endMd ? cdDate(y + '-' + ev.endMd) : a;
+        if(b < a) b.setFullYear(b.getFullYear() + 1);
+        spans.push([a, b]);
+      }
+    } else if(ev.startDate){
+      spans.push([cdDate(ev.startDate), ev.endDate ? cdDate(ev.endDate) : cdDate(ev.startDate)]);
+    }
+    spans.forEach(function(sp){
+      var lbl = (sp[1] > sp[0])
+        ? sp[0].getDate() + ' ' + CD_MONTHS[sp[0].getMonth()] + ' to ' + sp[1].getDate() + ' ' + CD_MONTHS[sp[1].getMonth()]
+        : CD_DAYS[sp[0].getDay()] + ' ' + sp[0].getDate() + ' ' + CD_MONTHS[sp[0].getMonth()];
+      var range = sp[1] > sp[0];
+      for(var d = new Date(sp[0]); d <= sp[1]; d.setDate(d.getDate() + 1)){
+        var ds = cdYmd(d), first = ds === cdYmd(sp[0]);
+        var o = marks[ds] || (marks[ds] = { t: [], start: false, range: false });
+        if(o.t.indexOf(lbl + ': ' + ev.title) === -1) o.t.push(lbl + ': ' + ev.title);
+        if(first) o.start = true;
+        if(range) o.range = true;
+      }
+    });
+  });
+  /* THE MEMBERS' MILESTONES TOO (James, 26 November: "incorporate the milestones into the
+     calendar"). The same gathering the clan-year grid used, so the same rule holds: a
+     Shinobi member's milestones never show, even from a device still publishing them.
+     Each is underlined on its day, and its title names whose it is. */
+  var msFrom = cdYmd(start), msTo = cdYmd(end), meUid = (_currentUser && _currentUser.uid) || null;
+  if(typeof cnYcBuildByDate === 'function'){
+    [start.getFullYear(), end.getFullYear()].filter(function(y, i, a){ return a.indexOf(y) === i; }).forEach(function(y){
+      var by = cnYcBuildByDate(y);
+      Object.keys(by).forEach(function(ds){
+        if(ds < msFrom || ds > msTo) return;
+        Object.keys(by[ds]).forEach(function(uid){
+          (by[ds][uid] || []).forEach(function(it){
+            if(!it || it.kind !== 'milestone' || !it.text) return;
+            var who = uid === meUid ? 'You' : ((_clanCache[uid] || {}).name || 'A member');
+            var o = marks[ds] || (marks[ds] = { t: [], start: false, range: false });
+            o.ms = true;
+            var line = who + ', milestone: ' + it.text;
+            if(o.t.indexOf(line) === -1) o.t.push(line);
+          });
+        });
+      });
+    });
+  }
+  var months = '';
+  for(var k = 0; k < 12; k++){
+    var m0 = new Date(start.getFullYear(), start.getMonth() + k, 1);
+    var label = CD_MONTHS[m0.getMonth()].toUpperCase() + ((k === 0 || m0.getMonth() === 0) ? ' ' + m0.getFullYear() : '');
+    var lead = (m0.getDay() + 6) % 7, dim = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate(), cells = '';
+    for(var b = 0; b < lead; b++) cells += '<span></span>';
+    for(var dd = 1; dd <= dim; dd++){
+      var ds2 = cdYmd(new Date(m0.getFullYear(), m0.getMonth(), dd)), o2 = marks[ds2], cls = [], title = '';
+      if(o2){
+        if(o2.range) cls.push('r');
+        if(o2.start) cls.push(ds2 < todayStr ? 'p' : 'e');
+        if(o2.ms) cls.push('m');
+        title = o2.t.join('; ');
+      }
+      if(ds2 === todayStr){ cls = cls.filter(function(c){ return c !== 'e' && c !== 'p'; }); cls.push('n'); title = title ? 'Today; ' + title : 'Today'; }
+      cells += '<span' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + (title ? ' title="' + cdEsc(title) + '"' : '') + '>' + dd + '</span>';
+    }
+    for(var tr = lead + dim; tr < 42; tr++) cells += '<span></span>';
+    months += '<div><div class="cd-mn">' + label + '</div><div class="cd-wd"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>' +
+      '<div class="cd-dg">' + cells + '</div></div>';
+  }
+  var range = CD_MONTHS[start.getMonth()] + ' ' + start.getFullYear() + ' to ' + CD_MONTHS[end.getMonth()] + ' ' + end.getFullYear();
+  var ups = cdUpcoming().slice(0, 3);
+  var cu = ups.length ? '<div style="margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px">' + ups.map(function(ev){
+      var meta = ev.type === 'recurring' ? 'Added by ' + cdEsc(cnCalName(ev.createdBy))
+        : (ev.endDate && ev.endDate !== ev.startDate ? '' : (cdInDays(ev).charAt(0).toUpperCase() + cdInDays(ev).slice(1)) + ' · ') + cdInCount(ev) + ' · ' + cdMine(ev, 'cd-cu-a');
+      return '<div><div class="cd-cu-d">' + cdWhenUpper(ev) + '</div><div class="cd-cu-t">' + cdEsc(ev.title) + '</div><div class="cd-cu-m">' + meta + '</div></div>';
+    }).join('') + '</div>' : '<div class="cd-cu-empty">Nothing on the clan’s calendar yet.</div>';
+  var rodTop = '<svg width="100%" height="22" viewBox="0 0 1236 22" preserveAspectRatio="none" aria-hidden="true" style="display:block;margin-top:4px">' +
+    '<path d="M618 4 L14 22 M618 4 L1222 22" stroke="var(--cd-ystring)" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"></path>' +
+    '<circle cx="618" cy="4" r="3.5" fill="none" stroke="var(--cd-ystring)" stroke-width="1.2" vector-effect="non-scaling-stroke"></circle></svg>' +
+    '<span style="display:block;position:relative;height:7px;background:var(--cd-yrod);border-radius:3.5px"><span style="position:absolute;left:-5px;top:-1px;width:9px;height:9px;border-radius:50%;background:var(--cd-yknob)"></span><span style="position:absolute;right:-5px;top:-1px;width:9px;height:9px;border-radius:50%;background:var(--cd-yknob)"></span></span>';
+  var rodFoot = '<span style="display:block;position:relative;height:13px;background:var(--cd-yrod);border-radius:6.5px"><span style="position:absolute;left:-9px;top:-2px;width:17px;height:17px;box-sizing:border-box;border-radius:50%;background:var(--cd-ycap);border:1px solid var(--cd-ycap-edge)"></span><span style="position:absolute;right:-9px;top:-2px;width:17px;height:17px;box-sizing:border-box;border-radius:50%;background:var(--cd-ycap);border:1px solid var(--cd-ycap-edge)"></span></span>';
+  return '<div class="cd-yr ink-' + ink + (_cdYearOpen ? ' open' : '') + '" id="cd-yr">' +
+    '<div class="cd-yr-head"><div class="cd-lbl">THE CLAN’S YEAR</div><div class="cd-yr-act">' +
+      '<button class="cd-act" onclick="cnCalOpenAdd()">Add to the calendar</button>' +
+      '<button class="cd-act" id="cd-yr-toggle" onclick="cdToggleYear()">' + (_cdYearOpen ? 'Roll up ↑' : 'Unroll the year ↓') + '</button>' +
+    '</div></div>' +
+    '<button class="cd-yr-rod" onclick="cdToggleYear()" title="Unroll or roll up the year">' + rodTop + '</button>' +
+    '<div class="cd-yr-paper"><div class="cd-yr-sheet"><div class="cd-yr-band"></div><div class="cd-yr-body">' +
+      '<div class="cd-yh"><button style="left:0" onclick="cdShiftYear(-1)" aria-label="Earlier">‹</button>' + range +
+        '<button style="right:0" onclick="cdShiftYear(1)" aria-label="Later">›</button></div>' +
+      '<div class="cd-ym">' + months + '</div>' +
+      '<div class="cd-ykey"><span class="cd-ykey-e">1</span>a clan date<span class="cd-ykey-m">1</span>a milestone</div>' +
+      '<div class="cd-cu"><div class="cd-cu-d" style="letter-spacing:.28em;font-weight:500">COMING UP</div>' + cu + '</div>' +
+    '</div><div class="cd-yr-band"></div></div></div>' +
+    '<div class="cd-yr-sliver" onclick="cdToggleYear()" title="Unroll the year"></div>' +
+    '<button class="cd-yr-rod" onclick="cdToggleYear()" title="Unroll or roll up the year">' + rodFoot + '</button>' +
+  '</div>';
+}
+
+/* ── the whole page ── */
+function cdRender(){
+  var wrap = document.querySelector('#primary-clan .clan-wrap'), hall = document.getElementById('cd-hall');
+  if(!wrap || !hall) return;
+  var on = cdOn();
+  wrap.classList.toggle('cd-on', on);
+  if(!on){ if(_cdWordHome) cdCloseWord(); hall.innerHTML = ''; return; }
+  var members = cdMembers();
+  var narrow = cdNarrow();
+  hall.classList.toggle('cd-narrow', narrow);
+  cdBleed(wrap, hall, narrow);
+  var rows = '', per = narrow ? Math.max(1, members.length) : 5;
+  for(var i = 0; i < members.length; i += per){
+    rows += '<div class="cd-row"><div class="cd-rod"></div><div class="cd-tags">' + members.slice(i, i + per).map(function(m){
+      return '<div class="cd-slot"><div class="cd-str"></div><div class="cd-tag cd-k-' + cdKind(m) + '" data-uid="' + cdEsc(m.uid) + '">' + cdTagHtml(m) + '</div></div>';
+    }).join('') + '</div></div>';
+  }
+  var shin = (typeof _visMode !== 'undefined' && _visMode === 'shinobi');
+  var walk = shin
+    ? 'You walk as <b>Shinobi</b>: your clan sees only the shape of it. As Samurai, they see your strands and how they’re going, your days and today’s count. <button class="cd-act" onclick="setVis(\'samurai\')">Walk as Samurai</button>'
+    : 'You walk as <b>Samurai</b>: your clan sees your strands and how they’re going, your days and today’s count. As Shinobi, they see only the shape of it. <button class="cd-act" onclick="setVis(\'shinobi\')">Walk as Shinobi</button>';
+  var menuOpen = !!(document.getElementById('cd-menu') && document.getElementById('cd-menu').classList.contains('show'));
+  hall.innerHTML = cdBandHtml(members) +
+    '<div class="cd-in">' + rows +
+      '<div class="cd-foot"><div class="cd-walk">' + walk + '</div>' +
+        '<div class="cd-legend"><span><span class="cd-d k"></span>kept</span><span><span class="cd-d m"></span>missed</span><span><span class="cd-d t"></span>today</span></div></div>' +
+      cdYearHtml() +
+    '</div>';
+  if(menuOpen){ var mm = document.getElementById('cd-menu'); if(mm) mm.classList.add('show'); }
+}
+/* THE PHONE AND THE NARROW DESK draw the cards (boards ClanPhoneDay and ClanPhoneNight). */
+function cdNarrow(){ return window.innerWidth < 1100; }
+/* which of the three tags a member wears: Shinobi, not yet begun, or Samurai. The same
+   test cdTagHtml makes, so the card's layout and its contents always agree. */
+function cdKind(m){
+  if(m.shinobi) return 'shin';
+  var now = m.streak || 0, best = Math.max(m.bestStreak || 0, now);
+  return (!now && !best) ? 'new' : 'sam';
+}
+/* ON A NARROW SCREEN THE BAND REACHES THE EDGES. The desk's bleed is fixed in the
+   stylesheet (the gutters beside the rail are known); a phone's is measured, so it holds
+   whatever gutter the layout gives the page. */
+function cdBleed(wrap, hall, narrow){
+  hall.style.marginLeft = ''; hall.style.marginRight = '';
+  if(!narrow) return;
+  var r = wrap.getBoundingClientRect(), rail = document.getElementById('beta-rail');
+  var left = 0;
+  if(rail){ var rr = rail.getBoundingClientRect(); if(rr.width > 0 && getComputedStyle(rail).display !== 'none' && rr.right < window.innerWidth / 2) left = rr.right; }
+  var vw = document.documentElement.clientWidth;
+  hall.style.marginLeft = -(r.left - left) + 'px';
+  hall.style.marginRight = -(vw - r.right) + 'px';
+}
+function cdToggleYear(){
+  _cdYearOpen = !_cdYearOpen;
+  var y = document.getElementById('cd-yr'); if(!y){ cdRender(); return; }
+  y.classList.toggle('open', _cdYearOpen);
+  var b = document.getElementById('cd-yr-toggle'); if(b) b.textContent = _cdYearOpen ? 'Roll up ↑' : 'Unroll the year ↓';
+}
+function cdShiftYear(d){ _cdYearShift += d; cdRender(); }
+function cdToggleMenu(e){ if(e) e.stopPropagation(); var m = document.getElementById('cd-menu'); if(m) m.classList.toggle('show'); }
+document.addEventListener('click', function(e){
+  var m = document.getElementById('cd-menu');
+  if(m && m.classList.contains('show') && !m.contains(e.target) && !(e.target.closest && e.target.closest('#cd-name'))) m.classList.remove('show');
+});
+/* THE DAY'S WORD, opened: its own card, moved into a panel and back again, so every
+   stamp, reply and new word goes through the code that already does it. */
+function cdOpenWord(){
+  var host = document.getElementById('clan-dayword'), box = document.getElementById('cd-scrim-box'), scrim = document.getElementById('cd-scrim');
+  if(!host || !box || !scrim || _cdWordHome) return;
+  _cdWordHome = { parent: host.parentNode, next: host.nextSibling };
+  box.appendChild(host);
+  if(typeof _dwExpanded !== 'undefined') _dwExpanded = true;   // the full card, even once answered
+  renderDayWord();
+  scrim.classList.add('show');
+}
+function cdCloseWord(){
+  var host = document.getElementById('clan-dayword'), scrim = document.getElementById('cd-scrim');
+  if(scrim) scrim.classList.remove('show');
+  if(host && _cdWordHome){ _cdWordHome.parent.insertBefore(host, _cdWordHome.next); }
+  _cdWordHome = null;
+  if(typeof _dwExpanded !== 'undefined') _dwExpanded = false;
+  if(typeof renderDayWord === 'function') renderDayWord();
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && _cdWordHome) cdCloseWord(); });
+window.addEventListener('resize', function(){ if(typeof BETA_NAV !== 'undefined' && BETA_NAV === 'clan') cdRender(); });
+/* SWITCHING CLANS (James, 24 November: "switcher, with the catch"). The choice is the
+   person's own active clan on their user document. In this build their summary is
+   stamped with one clan at a time, so it is re-stamped here and they move with it: the
+   clan they leave stops seeing them until they come back. Multi-clan Phase B lifts that. */
+async function cdSwitchClan(cid){
+  if(!cid || cid === _activeClanId || cnMyClans().indexOf(cid) === -1 || !_currentUser) return;
+  var m = document.getElementById('cd-menu'); if(m) m.classList.remove('show');
+  try { await db.collection('users').doc(_currentUser.uid).set({ activeClanId: cid }, { merge: true }); }
+  catch(e){ showCloudSyncError('Could not switch clans. Try again in a moment.', 'offline'); return; }
+  await resolveActiveClan({ clans: cnMyClans(), activeClanId: cid });
+  _cnOpenUid = null; _cdYearShift = 0;
+  if(typeof dwUnsubscribe === 'function') dwUnsubscribe();
+  await writeClanSummary(_currentUser);
+  await loadClanData();
+  betaRenderClanHall();
+}
+
 function betaRenderClanHall(){
   var head = document.getElementById('cn-head');
   var people = document.getElementById('cn-people');
@@ -14911,6 +15631,7 @@ function betaRenderClanHall(){
     if(people) people.style.display = 'none';
     if(empty) empty.style.display = 'block';
     if(detail) detail.style.display = 'none';
+    try { cdRender(); } catch(e){ console.warn('clan page:', e); }
     return;
   }
   if(empty) empty.style.display = 'none';
@@ -14980,6 +15701,7 @@ function betaRenderClanHall(){
   }).join('');
   if(people) people.style.display = 'block';
   cnMonthRender();        // draws the month and levels the week with the scroll
+  try { cdRender(); } catch(e){ console.warn('clan page:', e); }   // the desk-by-day page reads the same
 }
 
 /* A MARK OPENS THE PERSON: that member's card and no one else's. */
@@ -16684,6 +17406,7 @@ function setVis(force, opts){
     // immediately (Samurai card ↔ Shinobi card) without waiting for a poll.
     if(typeof renderClanCards === 'function') renderClanCards();
   }
+  try { if(typeof cdRender === 'function') cdRender(); } catch(e){}   // the walk line and your own tag
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -16695,6 +17418,15 @@ function setVis(force, opts){
   <!-- ══════════ MY CLAN PANEL ══════════ -->
   <div id="primary-clan" style="display:none">
     <div class="clan-wrap">
+
+      <!-- ══════════ THE CLAN, BY DAY, ON A DESK (James, 24 November; board ClanDayUX) ══════════
+           Drawn by cdRender() when cdOn(): desktop, by day, in a clan. Everything below it is
+           hidden then and still drawn, so night and the phone keep the hall until they are
+           drawn too, and the word's card, the add form and the projects open from here. -->
+      <div class="cd-hall" id="cd-hall"></div>
+      <div class="cd-scrim" id="cd-scrim" onclick="if(event.target===this)cdCloseWord()">
+        <div class="cd-scrim-box" id="cd-scrim-box"><button class="cd-scrim-close" onclick="cdCloseWord()">close</button></div>
+      </div>
 
       <!-- ══════════ THE HALL (James, 14 Nov; desktop 19, mobile 36 to 40) ══════════
            The head, then the word hanging, then the people on their rod. The clan's
@@ -19527,6 +20259,7 @@ function dwSubscribe(){
       // Item 4: a NEW/changed word resets the local view toggle so an unanswered word opens full.
       if(!data || !_dayWord || data.postedAt !== _dayWord.postedAt) _dwExpanded = false;
       _dayWord = data; renderDayWord(); dwUpdateNavDot();   // Item 3: refresh the My Clan unread dot
+      try { if(typeof cdRender === 'function') cdRender(); } catch(e){}   // the band carries the word too
     },
     function(err){ console.warn('Day\'s Word listener failed:', err); }
   );
@@ -19536,6 +20269,7 @@ function dwUnsubscribe(){ if(_dwUnsub){ try{ _dwUnsub(); }catch(e){} _dwUnsub = 
 function dwStartTicker(){
   if(_dwTicker) return;
   _dwTicker = setInterval(function(){
+    try { if(typeof cdRender === 'function' && document.querySelector('.clan-wrap.cd-on')) cdRender(); } catch(e){}   // the band's hours left
     if(!_dayWord || _dwEditing) return;
     // Item 1 FIX: flip on expiry BEFORE any early return. The old order put this expiry
     // re-render AFTER a `dwExpired(...) return` guard, so it was dead code — an expiring
@@ -21514,6 +22248,7 @@ function cnCalRender(){
           + 'or propose something to gather for.</div></div>';
     mount.innerHTML = html;
   if(typeof cnMonthRender === 'function') cnMonthRender();   // the month beneath reads the same dates
+  try { if(typeof cdRender === 'function') cdRender(); } catch(e){}   // and the desk-by-day page
     return;
   }
 
@@ -21533,6 +22268,7 @@ function cnCalRender(){
   html += '</div>';
   mount.innerHTML = html;
   if(typeof cnMonthRender === 'function') cnMonthRender();   // the month beneath reads the same dates
+  try { if(typeof cdRender === 'function') cdRender(); } catch(e){}   // and the desk-by-day page
 }
 
 function cnCalRenderLine(ev, me){
