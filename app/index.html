@@ -1329,6 +1329,42 @@ body.dark{
    the two can be in effect at a time. The washed row is the same in both, because in
    both it means the same thing. */
 #goals-list[data-lens] .goal.strand-glow .beta-side-mark{color:var(--red)}
+/* ══════════ MY BUSHIDO ON A PHONE: THE DOJOS COME OUT OF THE TAB (James, 26 November;
+   boards MBPhoneCDayH and MBPhoneCNightH) ══════════
+   Phone only. Nothing stands beside the Ryughi any more: the alcove gives its side
+   padding back and the names are put away, as the open drawer already did. Tapping My
+   Bushido raises the three dojos straight up from the tab, Ikigai at the top; tapping
+   a dojo lights it red, lights its practices and dims the rest; tapping it again goes
+   in, the way the app already opens a door. My Bushido again goes home. */
+#mb-fan{display:none}
+@media(max-width:899px){
+  .bd-alcove{padding-left:calc(var(--alcove-bleed) - 4px);padding-right:calc(var(--alcove-bleed) - 4px)}
+  .bd-alcove #alcove-dojos{display:none !important}
+  #mb-fan{display:block;position:fixed;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:60}
+  .mbf-veil{position:absolute;left:0;right:0;height:203px;opacity:0;transition:opacity .25s;
+    background:linear-gradient(0deg,rgba(244,239,230,.97) 0,rgba(244,239,230,.95) 163px,rgba(244,239,230,0) 203px)}
+  body.dark .mbf-veil{background:linear-gradient(0deg,rgba(28,25,21,.97) 0,rgba(28,25,21,.95) 163px,rgba(28,25,21,0) 203px)}
+  #mb-fan.open .mbf-veil{opacity:1}
+  .mbf-sg{position:absolute;width:46px;height:46px;opacity:0;pointer-events:none;background:none;border:none;padding:0;
+    transform:translateY(var(--dy)) scale(.4);transition:transform .38s cubic-bezier(.3,1.25,.5,1),opacity .2s;cursor:pointer;text-align:left}
+  #mb-fan.open .mbf-sg{opacity:1;pointer-events:auto;transform:none}
+  .mbf-sv{width:46px;height:46px;box-sizing:border-box;border-radius:2px;background:#F9F4EA;border:1.5px dotted var(--c);
+    display:flex;align-items:center;justify-content:center;font-family:'Noto Serif JP',serif;font-size:22px;font-weight:700;
+    color:var(--c);box-shadow:0 6px 16px rgba(70,50,30,.16);transition:background .2s,color .2s,border-color .2s}
+  body.dark .mbf-sv{background:#24201C}
+  .mbf-sl{position:absolute;left:58px;top:0;width:250px;height:46px;display:flex;flex-direction:column;justify-content:center}
+  .mbf-sn{font-family:'Noto Sans JP',sans-serif;font-size:10px;line-height:14px;letter-spacing:.18em;font-weight:500;color:#66615A;white-space:nowrap}
+  .mbf-sgh{display:none;margin-top:3px;font-family:'Noto Serif JP',serif;font-style:italic;font-size:11.5px;line-height:16px;color:#66615A;white-space:nowrap}
+  body.dark .mbf-sn,body.dark .mbf-sgh{color:#ADA393}
+  #mb-fan.lit .mbf-sg:not(.on){opacity:.55}
+  .mbf-sg.on .mbf-sv{background:#CC3529;border:1.5px solid #CC3529;color:#F9F4EA}
+  .mbf-sg.on .mbf-sn{color:#1A1A1A;font-weight:600}
+  body.dark .mbf-sg.on .mbf-sn{color:#EDE8DE}
+  .mbf-sg.on .mbf-sgh{display:block}
+  /* the lit dojo's practices stay, the rest dim (board: a quarter) */
+  body.mbf-lit #goals-list[data-lens] li.goal:not(.strand-glow){opacity:.25;transition:opacity .25s}
+}
+
 /* ══════════ THE FIRST CLICK LIGHTS IN THE DOJO'S OWN COLOUR (James, 14 November) ══════════
    "The first click on Ikigai and Shokunin should highlight their stuff in their
    respective dojo colours."
@@ -5646,7 +5682,7 @@ try {
      each of the four places that show or hide the app: see betaRailFollowApp(). -->
 <nav class="beta-rail" id="beta-rail" aria-label="BUSHIDO">
   <div class="br-seal" aria-hidden="true">道</div>
-  <button class="br-tab active" data-dest="bushido" onclick="betaNav('bushido')" aria-label="My Bushido">
+  <button class="br-tab active" data-dest="bushido" onclick="betaTabBushido()" aria-label="My Bushido">
     <span class="br-kanji">道</span><span class="br-label">My Bushido</span></button>
   <!-- The dojos nest under My Bushido: they are not places of their own, they are
        My Bushido seen through a door. -->
@@ -6203,7 +6239,7 @@ try {
 // localhost dev server `python -m http.server` sends no Cache-Control, so a soft reload can serve an OLD
 // cached HTML — that caused several false "the fix doesn't work" rounds on a build that was actually fixed.)
 // If the console stamp below is not the build you expect, you're on a cached build → hard-reload (Cmd+Shift+R).
-const BUILD_ID = 'v2 · everyone · 2026-12-04 · the Clan page';
+const BUILD_ID = 'v2 · everyone · 2026-12-05 · the dojos rise from the My Bushido tab';
 try{ console.log('%cBUSHIDO build:%c ' + BUILD_ID, 'font-weight:bold;color:#8b1a1a', 'color:inherit'); }catch(e){}
 // ============ PERSISTENCE ============
 // Canvas has its own isolated key — never reads or writes to any real user's data
@@ -10984,9 +11020,100 @@ function betaTapSideTwoStep(k){
 }
 document.addEventListener('click', function(e){
   if(BETA_LENS === null || BETA_DOOR !== null) return;
-  if(e.target && e.target.closest && e.target.closest('#beta-split')) return;
+  if(e.target && e.target.closest && (e.target.closest('#beta-split') || e.target.closest('#mb-fan') || e.target.closest('.br-tab[data-dest="bushido"]'))) return;
   betaSetLens(null);
 });
+/* ══════════ THE DOJOS OUT OF THE TAB, ON A PHONE (James, 26 November) ══════════
+   Four states, as the boards draw them: home; the dojos out; one dojo lit; inside a
+   dojo. My Bushido opens the dojos from home and goes home from any other. The lit
+   state IS the app's lens (BETA_LENS) and going in IS betaOpenDoor, so nothing about
+   what a dojo is or holds changes here: only where its door is. Never saved. */
+let _mbFan = false;
+function mbFanPhone(){ return window.innerWidth < 900; }
+function betaTabBushido(){
+  if(!mbFanPhone()){ betaNav('bushido'); return; }
+  if(typeof BETA_NAV !== 'undefined' && BETA_NAV !== 'bushido'){ mbFanClose(); betaNav('bushido'); return; }
+  const home = BETA_DOOR === null && BETA_LENS === null && !_mbFan;
+  if(home){ mbFanOpen(); return; }
+  mbFanClose();
+  if(BETA_LENS !== null) betaSetLens(null);
+  betaNav('bushido');                       // closes a door, if one is open
+}
+function mbFanOpen(){ _mbFan = true; mbFanRender(); }
+function mbFanClose(){
+  if(!_mbFan && !document.body.classList.contains('mbf-lit')) return;
+  _mbFan = false; document.body.classList.remove('mbf-lit'); mbFanRender();
+}
+/* THE PRACTICES A DOJO HAS TODAY: the Day list's own three tests (due today, the travel
+   rule, begin with one), then the dojo's. Checked against the drawn list by its suite. */
+function mbFanTodayCount(k){
+  const di = todayIdx(), now = new Date();
+  const bw1 = (typeof betaBeginWithOneVisible === 'function') ? betaBeginWithOneVisible() : null;
+  return (state.kaizen || []).filter(h => {
+    if(!h || !habitOnDay(h, di, now)) return false;
+    if(typeof isTravelling === 'function' && isTravelling() && h.core !== true) return false;
+    if(bw1 && !bw1.has(h.id)) return false;
+    return betaDoorTakes(k, betaPillarOf('kaizen', h));
+  }).length;
+}
+function mbFanTap(k){
+  if(BETA_LENS === k){ mbFanClose(); betaOpenDoor(k); return; }   // the lit one, tapped again: in
+  if(typeof currentTab !== 'undefined' && currentTab !== 'kaizen' && typeof switchTab === 'function') switchTab('kaizen');
+  if(BETA_LENS !== k) betaSetLens(k);
+  document.body.classList.add('mbf-lit');
+  mbFanRender();
+  mbFanShowLit();
+}
+/* THE LIT PRACTICES ARE SEEN, NOT HIDDEN UNDER THE DOJOS. A tall Ryughi pushes the day's
+   list down behind the veil, so lighting a dojo scrolls the page until its first lit
+   practice stands clear of the account bar, above the veil (26 November). */
+function mbFanShowLit(){
+  const first = document.querySelector('#goals-list li.goal.strand-glow');
+  const rail = document.getElementById('beta-rail');
+  if(!first || !rail) return;
+  const r = first.getBoundingClientRect(), veilTop = rail.getBoundingClientRect().top - 203;
+  const bar = document.getElementById('account-bar'), barB = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+  if(r.top >= barB + 8 && r.bottom <= veilTop) return;
+  window.scrollTo({ top: Math.max(0, window.scrollY + r.top - barB - 16), behavior: 'instant' });
+  mbFanRender();
+}
+function mbFanRender(){
+  let host = document.getElementById('mb-fan');
+  if(!host){ host = document.createElement('div'); host.id = 'mb-fan'; document.body.appendChild(host); }
+  const open = _mbFan && mbFanPhone();
+  const lit = open && BETA_LENS !== null;
+  host.classList.toggle('open', open); host.classList.toggle('lit', lit);
+  host.setAttribute('aria-hidden', open ? 'false' : 'true');
+  const tab = document.querySelector('.br-tab[data-dest="bushido"]');
+  const rail = document.getElementById('beta-rail');
+  if(!tab || !rail){ host.innerHTML = ''; return; }
+  const tr = tab.getBoundingClientRect(), railTop = rail.getBoundingClientRect().top;
+  const order = betaSideOrder(), n = order.length;
+  host.innerHTML = '<div class="mbf-veil" style="top:' + Math.round(railTop - 203) + 'px"></div>' + order.map((k, i) => {
+    const s = BETA_SIDES[k], top = Math.round(railTop - 16 - 46 - 60 * (n - 1 - i));
+    const mark = s.mark || (s.kanji || '').charAt(0);
+    const on = lit && BETA_LENS === k;
+    let hint = '';
+    if(on){ const c = mbFanTodayCount(k); hint = (c ? c + ' practice' + (c === 1 ? '' : 's') + ' today' : 'No practice today') + ' · tap again to enter'; }
+    const colour = k === 'both' ? 'var(--ink)' : 'rgb(var(--dojo-' + k + '-rgb))';
+    return '<button type="button" class="mbf-sg mbf-' + k + (on ? ' on' : '') + '" data-side="' + k + '"' +
+      ' style="left:' + Math.round(tr.left + tr.width / 2 - 23) + 'px;top:' + top + 'px;--dy:' + Math.round(railTop - top) + 'px;--c:' + colour +
+      ';transition-delay:' + (open ? ((n - 1 - i) * 0.04).toFixed(2) : '0') + 's"' +
+      ' onclick="event.stopPropagation();mbFanTap(\'' + k + '\')" aria-label="' + s.name + (on ? ', lit: tap again to enter' : '') + '">' +
+      '<div class="mbf-sv">' + mark + '</div>' +
+      '<div class="mbf-sl"><div class="mbf-sn">' + s.name.toUpperCase() + '</div><div class="mbf-sgh">' + hint + '</div></div></button>';
+  }).join('');
+}
+/* A tap anywhere else puts the dojos away, and the lens with them (the lens already
+   clears on an outside tap; this listener only adds the fan to what clears). */
+document.addEventListener('click', function(e){
+  if(!_mbFan) return;
+  const t = e.target;
+  if(t && t.closest && (t.closest('#mb-fan') || t.closest('.br-tab[data-dest="bushido"]'))) return;
+  mbFanClose();
+  if(BETA_LENS !== null && BETA_DOOR === null) betaSetLens(null);   // the lit rows go with it, whatever was tapped
+}, true);   // capture: heard even where a control stops its own click, as the Ryughi does
+window.addEventListener('resize', function(){ if(_mbFan && !mbFanPhone()) mbFanClose(); else if(_mbFan) mbFanRender(); });
 function betaSetLens(p){
   BETA_LENS = (BETA_LENS === p) ? null : p;   // tap the same one again to clear
   betaApplyDoor();
@@ -17272,6 +17399,7 @@ const BETA_NAV_VIEWS = {bushido:'primary-bushido', reflect:'primary-reflect',
                         clan:'primary-clan',       you:'primary-you'};
 function betaNav(dest){
   if(!BETA_NAV_VIEWS[dest]) dest = 'bushido';
+  if(dest !== 'bushido' && typeof mbFanClose === 'function') mbFanClose();
   BETA_NAV = dest;
   document.querySelectorAll('.br-tab').forEach(b =>
     b.classList.toggle('active', b.getAttribute('data-dest') === dest));
