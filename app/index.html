@@ -463,13 +463,13 @@ body.app-on #app{padding-left:140px}
 
    The names are pinned to the band rather than flowing in it, so the proverb stays
    optically centred on the page whether there are two names or three. */
-.bd-alcove{position:relative;background:var(--paper-raised,rgba(255,255,255,.38));
-  margin:0 calc(-1 * var(--alcove-bleed));padding:4px 112px 18px;border-bottom:1px solid rgba(0,0,0,.07)}
-body.dark .bd-alcove{background:rgba(255,255,255,.035);border-bottom-color:rgba(255,255,255,.07)}
+/* ONE BACKGROUND FOR THE WHOLE PAGE (James, 4 December). The band used to be a lighter
+   raised panel with an edge under it; My Ryughi now sits on the same paper as the Day
+   practice list, by day and by night. */
+.bd-alcove{position:relative;background:none;
+  margin:0 calc(-1 * var(--alcove-bleed));padding:4px 112px 18px;border-bottom:0}
 .bd-alcove .ryughi-section{padding:14px 0 0}
-.bd-alcove .divider{margin:10px auto}
 .bd-alcove #ryughi-tagline{margin-top:12px !important}
-.bd-alcove .meditation{margin-top:2px}
 
 /* THE OPEN DRAWER TAKES THE PHONE'S WIDTH (mobile slide 5). Below 900 the dojo names
    stand inside the alcove's side padding, which left the vision a column a hundred
@@ -1328,7 +1328,6 @@ body.dark{
    turns the SIDE MARK on each lit row red, the strand filter does not, and only one of
    the two can be in effect at a time. The washed row is the same in both, because in
    both it means the same thing. */
-#goals-list[data-lens] .goal.strand-glow .beta-side-mark{color:var(--red)}
 /* ══════════ MY BUSHIDO ON A PHONE: THE DOJOS COME OUT OF THE TAB (James, 26 November;
    boards MBPhoneCDayH and MBPhoneCNightH) ══════════
    Phone only. Nothing stands beside the Ryughi any more: the alcove gives its side
@@ -1378,11 +1377,8 @@ body.dark{
    and turn red when lit"), and every row that is not lit. The strand filter still
    lights in red, so the two filters can still be told apart. */
 #goals-list[data-lens="shokunin"] .goal.strand-glow{background:var(--side-shokunin-row-wash);border-left-color:var(--side-shokunin-row-edge)}
-#goals-list[data-lens="shokunin"] .goal.strand-glow .beta-side-mark{color:var(--side-shokunin-text)}
 #goals-list[data-lens="ikigai"] .goal.strand-glow{background:var(--side-ikigai-row-wash);border-left-color:var(--side-ikigai-row-edge)}
-#goals-list[data-lens="ikigai"] .goal.strand-glow .beta-side-mark{color:var(--side-ikigai-text)}
 #goals-list[data-lens="hiyoku"] .goal.strand-glow{background:var(--side-hiyoku-row-wash);border-left-color:var(--side-hiyoku-row-edge)}
-#goals-list[data-lens="hiyoku"] .goal.strand-glow .beta-side-mark{color:var(--side-hiyoku-text)}
 /* ═══ THE DOOR (dojos design, step 1 · reshaped 3 Nov) ══════════════
    IT WAS A SECOND HEADER STACKED ON THE FIRST. A washed box with its own kanji,
    its own back button, a vision, a five-year line, five strand rows and a note,
@@ -1508,7 +1504,6 @@ body.dark .beta-split{border-bottom-color:rgba(255,255,255,.08)}
    the home page, which is precisely why they go. The mark still says which dojo a
    practice belongs to, by being that dojo's character; it no longer says it twice. The
    .9 goes with the two fades removed yesterday, for the same reason. */
-.beta-side-mark{font-family:'Noto Serif JP',serif;font-size:13px;margin-right:7px;color:var(--ink)}
 /* STEP 4: "show all" beside the count, only while a side is lit. The visible text
    is small by design, so the 44px touch target is an invisible ::before box
    rather than a min-height, which would otherwise push the count row to 44px. */
@@ -1545,7 +1540,6 @@ body.on-dashboard #primary-bushido > header.header + .divider{display:none}
    practice has to be on screen, not twelve pixels under it. */
 #dashboard > .ryughi-section{margin-bottom:0;padding:14px 24px 6px}
 #dashboard > .divider{margin:22px 0}
-#dashboard > #med-text{margin-bottom:18px}
 /* the horizon's own label belongs to the band above it, not floating between two */
 #dashboard > #pillar-head .pillar-head{margin-bottom:10px}
 .tab.active .tab-kanji{color:var(--ink)}
@@ -1558,6 +1552,7 @@ body.on-dashboard #primary-bushido > header.header + .divider{display:none}
   border:1px solid var(--red);padding:3px 12px;border-radius:2px;opacity:.7}
 .pillar-head{text-align:center;margin-bottom:12px}
 .meditation{text-align:center;padding:0 32px;margin-bottom:28px}
+.rf-proverb{padding:8px 0 0;margin-bottom:30px}
 .meditation p{font-family:'Noto Serif JP',serif;font-size:13px;font-style:italic;color:var(--ink-light);line-height:1.8}
 .proverb-rot{text-align:center}
 .proverb-jp{font-family:'Noto Serif JP',serif;font-size:18px;color:var(--ink);letter-spacing:3px;margin-bottom:6px}
@@ -2334,6 +2329,24 @@ body.dark .kk-outer.cal-samurai .hg-cell.hg-future::after{border-color:rgba(194,
   background:linear-gradient(to bottom,rgba(0,0,0,.18) 0%,transparent 12%,transparent 88%,rgba(0,0,0,.14) 100%);
   pointer-events:none}
 
+/* THE WEEK SCROLL, ROLLED (James, 4 December). The paper folds to a sliver between the
+   rods (a grid row going from its full height to none, so it rolls rather than snaps)
+   and a tab hangs under the bottom rod to pull it down again. */
+.kk-week .kk-body{transition:padding .6s cubic-bezier(.22,1,.36,1)}
+.kk-week.rolled .kk-body{padding-top:3px;padding-bottom:3px}
+.kk-paper{display:grid;grid-template-rows:1fr;transition:grid-template-rows .6s cubic-bezier(.22,1,.36,1)}
+.kk-paper-in{min-height:0;overflow:hidden}
+.kk-week.rolled .kk-paper{grid-template-rows:0fr}
+.kk-week.rolled .kk-paper-in{visibility:hidden;transition:visibility 0s .6s}
+.kk-pull{align-self:center;display:flex;align-items:center;justify-content:center;width:52px;height:30px;
+  margin-top:-1px;padding:0;border:0;border-radius:0 0 6px 6px;cursor:pointer;
+  background:var(--red);box-shadow:0 2px 6px rgba(0,0,0,.25);position:relative;z-index:1}
+.kk-pull:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.kk-pull-mark{width:9px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;
+  transform:translateY(-2px) rotate(45deg);transition:transform .4s}
+.kk-week:not(.rolled) .kk-pull-mark{transform:translateY(2px) rotate(-135deg)}
+@media(prefers-reduced-motion:reduce){ .kk-week .kk-body,.kk-paper,.kk-pull-mark{transition:none} }
+
 /* Habit grid tooltip */
 #hg-tooltip{display:none;position:fixed;z-index:300;background:var(--grid-bg);
   color:rgba(255,255,255,.85);font-family:'Noto Serif JP',serif;font-size:11px;
@@ -3013,7 +3026,9 @@ body.dark .scroll::before,body.dark .scroll::after{background:rgba(255,255,255,.
 
    AND ITS HAIRLINE TURNS ROUND. Black at five percent is a line on cream paper and
    nothing at all on #24201C: the line under the bar simply was not there at night. */
-body.dark .account-bar{background:rgba(255,255,255,.04);
+/* THE BAR SITS ON THE PAGE ITSELF NOW (James, 5 December): the same background as the
+   rest of the page, by day and at night. Only its hairline turns round at night. */
+body.dark .account-bar{background:none;
   border-bottom-color:rgba(255,255,255,.07)}
 body.dark .goal{border-bottom-color:rgba(255,255,255,.05)}
 body.dark .goal:hover{background:rgba(255,255,255,.02)}
@@ -3056,7 +3071,7 @@ body.dark .add-trigger:hover{opacity:.5}
   margin:0 calc(var(--gutter,48px) * -1) -1px;
   margin-top:-60px;
   border-bottom:1px solid rgba(0,0,0,.05);
-  background:rgba(255,255,255,.3);
+  background:none;
 }
 .account-name{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--ink-faint)}
 .account-right{display:flex;gap:12px;align-items:center}
@@ -5943,11 +5958,10 @@ try {
       <div id="ryughi-tagline-sub" style="font-size:10px;letter-spacing:2px;color:var(--ink-faint);margin-top:4px;opacity:.3">even a journey of a thousand ri begins with a single step</div>
       <div id="ryughiDrawer"><div id="ryughiDrawerInner"></div></div>
     </section>
-    <div class="divider"></div>
-    <!-- THE PROVERB, under My Ryughi (James, 20 Oct). #pillar-head stays under the
-         Day/Month/Year tabs, because it describes the tab; the proverb describes
-         the day, so it belongs to the page rather than to a horizon. -->
-    <div class="meditation" id="med-text"></div>
+    <!-- THE THIN LINE UNDER MY RYUGHI IS GONE (James, 5 December). -->
+    <!-- THE PROVERB LEFT MY BUSHIDO FOR THE TOP OF REFLECT (James, 4 December). It sat
+         here under My Ryughi from 20 October; betaRenderReflect draws it now, still the
+         day's proverb from getDailyProverb(). -->
     <!-- 2.0 STEP 3: THE SPLIT. Rendered by betaRenderSplit() so the Hiyoku flag and
          the lit segment both come from one place. Empty until then; .beta-split:empty
          collapses so a failed render leaves no band. The rule that used to sit below
@@ -6239,7 +6253,7 @@ try {
 // localhost dev server `python -m http.server` sends no Cache-Control, so a soft reload can serve an OLD
 // cached HTML — that caused several false "the fix doesn't work" rounds on a build that was actually fixed.)
 // If the console stamp below is not the build you expect, you're on a cached build → hard-reload (Cmd+Shift+R).
-const BUILD_ID = 'v2 · everyone · 2026-12-05 · the dojos rise from the My Bushido tab';
+const BUILD_ID = 'v2 · everyone · 2026-12-06 · the week scroll, the proverb and a calmer My Bushido';
 try{ console.log('%cBUSHIDO build:%c ' + BUILD_ID, 'font-weight:bold;color:#8b1a1a', 'color:inherit'); }catch(e){}
 // ============ PERSISTENCE ============
 // Canvas has its own isolated key — never reads or writes to any real user's data
@@ -7839,11 +7853,17 @@ function buildKaizenGrid(){
      practice's start date, so a practice added on Thursday counted against Monday and
      the glow moved around under old weeks. */
   const completeDays=days.map(d=>dayStoredComplete(getDateStr(d)));
+  /* THE WEEK SCROLL STARTS ROLLED UP (James, 4 December). Rolled, it is the two rods
+     and a sliver of paper with a pull-down tab under the bottom rod: no date, no grid.
+     The tab unrolls it and rolls it back. The choice is the person's, kept in their
+     account (state.weekScrollOpen, through saveState), so it is as they left it after a
+     refresh or a fresh sign-in; with no choice saved it is rolled up. */
+  const _wkOpen=state.weekScrollOpen===true;
   let html=`<div class="hg-wrap">
-    <div class="kk-outer ${_calThemeCls_kz}">
+    <div class="kk-outer kk-week${_wkOpen?'':' rolled'} ${_calThemeCls_kz}">
       <div class="kk-cord"><div class="kk-loop"></div><div class="kk-cord-line"></div></div>
       <div class="kk-rod"></div>
-      <div class="kk-body">
+      <div class="kk-body"><div class="kk-paper"><div class="kk-paper-in">
         ${dateHeaderHtml}
         <div class="hg-nav">
           <button class="hg-nav-btn" onclick="navigateWeek(-1)">&#8249;</button>
@@ -7891,11 +7911,24 @@ function buildKaizenGrid(){
         </div>`;
       }).join('')}
         </div>
-      </div>
+      </div></div></div>
       <div class="kk-rod kk-rod-btm"></div>
+      <button type="button" class="kk-pull" id="kk-pull" aria-expanded="${_wkOpen}" aria-label="${_wkOpen?'Roll up the week':'Unroll the week'}" title="${_wkOpen?'Roll up the week':'Unroll the week'}" onclick="kkToggleWeek()"><span class="kk-pull-mark" aria-hidden="true"></span></button>
     </div>
   </div>`;
   return html;
+}
+/* The tab's tap. The classes are turned over in place rather than redrawn, so the paper
+   rolls instead of jumping; the next redraw reads the same saved choice. */
+function kkToggleWeek(){
+  state.weekScrollOpen=!(state.weekScrollOpen===true);
+  saveState();
+  const open=state.weekScrollOpen;
+  const o=document.querySelector('#beta-side .kk-outer.kk-week');
+  if(o) o.classList.toggle('rolled',!open);
+  const b=document.getElementById('kk-pull');
+  if(b){ const t=open?'Roll up the week':'Unroll the week';
+    b.setAttribute('aria-expanded',String(open)); b.setAttribute('aria-label',t); b.setAttribute('title',t); }
 }
 
 function getReflectionForWeek(wStartStr){
@@ -8900,7 +8933,6 @@ function renderTab(){
   betaRenderSplit();
   betaRailGlow();   // the frame's light follows the same repaint as the practice   // STEP 3: the split belongs to the page, not to the list render
   document.getElementById('pillar-head').innerHTML=`<div class="pillar-head"><span class="pillar-tf">${p.tf}</span></div>`;
-  document.getElementById('med-text').innerHTML=renderProverb(getDailyProverb());
   // The gated reflection launchers (#weekly-btn-slot/#monthly-btn-slot) must paint on every
   // render — including FIRST PAINT — regardless of whether the data-heavy goals/streak render
   // throws on a given account's state. Without this, a throw anywhere in renderGoals()/updateStreak()
@@ -9478,6 +9510,10 @@ function betaRenderReflect(){
        This overrides desktop deck slide 15, which draws the note on the left and
        the reflections and the record on the right. Both decks are updated. */
     '<div class="rf-one">' +
+
+    /* THE DAY'S PROVERB OPENS REFLECT (James, 4 December): Japanese, reading and English,
+       moved here from under My Ryughi. Same engine, so it changes with the day as it did. */
+    '<div class="meditation rf-proverb" id="med-text">' + renderProverb(getDailyProverb()) + '</div>' +
 
     /* ══════════ THE HEAD IS INSIDE THE MEASURE ══════════
        Both drawings set 省 REFLECT at the left of the column the note is written in.
@@ -11118,32 +11154,14 @@ function betaSetLens(p){
   BETA_LENS = (BETA_LENS === p) ? null : p;   // tap the same one again to clear
   betaApplyDoor();
 }
-/* STEP 5: THE SIDE MARKS. Painted after renderGoals, like the lens, never inside a
-   row template: one place resolves a side, so the mark and the fade cannot differ.
-   Read on EVERY tab, because a row that fades under the Ikigai lens on Month while
-   carrying no mark would tell two different stories about the same row.
-   startEdit() replaces .goal-title's innerHTML wholesale and reads its text from
-   state, so an injected mark cannot leak into a rename. */
+/* THE DOJO MARKS BESIDE THE PRACTICES ARE GONE (James, 5 December): too busy, and
+   opening a dojo already lights its practices. This used to paint a 職 / 生 / 絆 at
+   the front of each practice; it now only clears any mark left from before, so the
+   callers stay as they were and a rename still reads its text from state. */
 function betaMarkSides(){
   const list = document.getElementById('goals-list');
   if(!list) return;
-  list.querySelectorAll('li.goal').forEach(li => {
-    const title = li.querySelector('.goal-title');
-    if(!title) return;
-    const old = title.querySelector('.beta-side-mark');
-    if(old) old.remove();
-    const pair = betaItemFor(li), it = pair[1];
-    const side = it ? betaPillarOf(pair[0], it) : null;
-    const s = side ? BETA_SIDES[side] : null;
-    if(!s || !s.mark) return;                 // untagged
-    /* A MARK POINTS AT A DOOR. With Hiyoku off its items come home, so a 比 beside
-       them would point at nothing. The tag stays in the document untouched. */
-    if(side === 'hiyoku' && !BETA_HIYOKU_SIDE) return;
-    const span = document.createElement('span');
-    span.className = 'beta-side-mark ' + side;
-    span.textContent = s.mark;
-    title.insertBefore(span, title.firstChild);
-  });
+  list.querySelectorAll('li.goal .goal-title .beta-side-mark').forEach(m => m.remove());
 }
 /* ── 2.0 STEP 8 · THE LOADING SCREEN ─────────────────────────────────
    READY means the app has reached A SCREEN: auth resolved, state hydrated, first
